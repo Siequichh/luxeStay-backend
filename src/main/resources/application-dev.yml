@@ -1,0 +1,69 @@
+# ── Perfil DEV ─────────────────────────────────────────────────────────────
+spring:
+
+  # ── Base de datos ───────────────────────────────────────────────────────────
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:127.0.0.1}:${DB_PORT:5432}/${DB_NAME:luxestay}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:postgres}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      pool-name: LuxeStayHikariPool-Dev
+      maximum-pool-size: 5
+      minimum-idle: 1
+
+  # ── JPA / Hibernate ───────────────────────────────────────────────────────
+  # ddl-auto: create → Hibernate recrea el esquema en cada arranque (útil en dev).
+  # Cuando el esquema esté estable, cambiar a ddl-auto: none (Flyway gestiona todo).
+  jpa:
+    hibernate:
+      ddl-auto: create
+    show-sql: true
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        default_schema: public
+        jdbc:
+          time_zone: America/Lima
+
+  # ── Flyway ──────────────────────────────────────────────────────────────────
+  # V1__init_schema.sql contiene el schema completo.
+  # Con ddl-auto: create, Flyway crea las tablas y Hibernate las recrea encima.
+  # Al pasar a ddl-auto: none, Flyway será el único responsable del DDL.
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+    baseline-version: 0
+    locations: classpath:db/migration
+    schemas: public
+    out-of-order: true
+    validate-on-migrate: false
+
+  # ── Google OAuth2 ──────────────────────────────────────────────────────────
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: ${GOOGLE_CLIENT_ID:not-configured}
+            client-secret: ${GOOGLE_CLIENT_SECRET:not-configured}
+            scope:
+              - email
+              - profile
+            redirect-uri: "{baseUrl}/login/oauth2/code/{registrationId}"
+        provider:
+          google:
+            authorization-uri: https://accounts.google.com/o/oauth2/v2/auth
+            token-uri: https://oauth2.googleapis.com/token
+            user-info-uri: https://www.googleapis.com/oauth2/v3/userinfo
+            user-name-attribute: sub
+
+# ── Logging ──────────────────────────────────────────────────────────────────
+logging:
+  level:
+    com.luxeStay: DEBUG
+    org.springframework.security: DEBUG
+    org.flywaydb: DEBUG
+    org.hibernate.SQL: DEBUG

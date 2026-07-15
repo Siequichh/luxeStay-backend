@@ -10,7 +10,9 @@ public enum PaymentMethod implements DisplayableEnum {
     DEBIT_CARD("02", "Tarjeta de Débito", true),
     PAYPAL("03", "PayPal", true),
     STRIPE("04", "Stripe", true),
-    BANK_TRANSFER("05", "Transferencia Bancaria", true);
+    BANK_TRANSFER("05", "Transferencia Bancaria", true),
+    CASH("06", "Efectivo (presencial)", true),
+    YAPE("07", "Yape", true);
 
     private final String code;
     private final String displayName;

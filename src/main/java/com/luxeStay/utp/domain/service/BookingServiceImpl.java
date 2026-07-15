@@ -6,7 +6,9 @@ import com.luxeStay.utp.domain.entity.*;
 import com.luxeStay.utp.domain.enumerate.AuditAction;
 import com.luxeStay.utp.domain.enumerate.BookingStatus;
 import com.luxeStay.utp.domain.enumerate.BookingType;
+import com.luxeStay.utp.domain.enumerate.NotificationType;
 import com.luxeStay.utp.domain.repository.BookingRepository;
+import com.luxeStay.utp.domain.repository.NotificationRepository;
 import com.luxeStay.utp.domain.repository.RoomRepository;
 import com.luxeStay.utp.domain.repository.UserRepository;
 import com.luxeStay.utp.infrastructure.exception.BusinessException;
@@ -36,11 +38,13 @@ public class BookingServiceImpl implements BookingService {
     private static final BigDecimal SERVICE_FEE_RATE = new BigDecimal("0.05"); // 5%
     private static final BigDecimal IGV_RATE          = new BigDecimal("0.18"); // 18%
 
-    private final BookingRepository bookingRepository;
-    private final RoomRepository    roomRepository;
-    private final UserRepository    userRepository;
-    private final BookingMapper     bookingMapper;
-    private final AuditLogService   auditLogService;
+    private final BookingRepository      bookingRepository;
+    private final RoomRepository         roomRepository;
+    private final UserRepository         userRepository;
+    private final BookingMapper          bookingMapper;
+    private final AuditLogService        auditLogService;
+    private final EmailService           emailService;
+    private final NotificationRepository notificationRepository;
 
     @Override
     @Transactional
@@ -56,7 +60,8 @@ public class BookingServiceImpl implements BookingService {
 
         LocalDate checkOut = resolveCheckOut(req);
 
-        if (bookingRepository.existsConflict(room.getId(), req.checkInDate(), checkOut)) {
+        if (bookingRepository.existsConflict(room.getId(), req.checkInDate(), checkOut,
+                req.bookingType(), req.checkInTime(), req.checkOutTime(), BookingType.HOURLY)) {
             throw new BusinessException(
                     "La habitación no está disponible para las fechas seleccionadas",
                     HttpStatus.CONFLICT);
@@ -110,6 +115,23 @@ public class BookingServiceImpl implements BookingService {
 
         log.info("Reserva creada: {} para usuario {}", saved.getReferenceCode(), userEmail);
         auditLogService.audit(AuditAction.BOOKING_CREATE, "Booking", saved.getId(), user);
+        emailService.sendBookingCreated(saved);
+
+        // Notificar al gestor del hotel sobre la nueva reserva
+        User manager = saved.getRoom().getHotel().getManager();
+        if (manager != null) {
+            notificationRepository.save(Notification.builder()
+                    .user(manager)
+                    .type(NotificationType.NEW_BOOKING)
+                    .title("Nueva reserva recibida")
+                    .message("El huésped " + saved.getGuestDetail().getFirstName() + " "
+                            + saved.getGuestDetail().getLastName()
+                            + " reservó la habitación " + saved.getRoom().getRoomNumber()
+                            + " — " + saved.getReferenceCode())
+                    .referenceId(saved.getId())
+                    .build());
+        }
+
         return bookingMapper.toDto(saved);
     }
 
@@ -118,6 +140,18 @@ public class BookingServiceImpl implements BookingService {
     public BookingResponse findById(Long bookingId, String userEmail) {
         Booking booking = bookingRepository.findById(bookingId)
                 .orElseThrow(() -> new ResourceNotFoundException("Reserva", bookingId));
+
+        if (booking.getUser() != null && !booking.getUser().getEmail().equalsIgnoreCase(userEmail)) {
+            throw new AccessDeniedException("No tienes acceso a esta reserva");
+        }
+        return bookingMapper.toDto(booking);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public BookingResponse findByReferenceCode(String referenceCode, String userEmail) {
+        Booking booking = bookingRepository.findByReferenceCode(referenceCode)
+                .orElseThrow(() -> new ResourceNotFoundException("Reserva", 0L));
 
         if (booking.getUser() != null && !booking.getUser().getEmail().equalsIgnoreCase(userEmail)) {
             throw new AccessDeniedException("No tienes acceso a esta reserva");

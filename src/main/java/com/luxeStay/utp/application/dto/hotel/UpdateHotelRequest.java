@@ -1,9 +1,13 @@
 package com.luxeStay.utp.application.dto.hotel;
 
+import jakarta.validation.constraints.DecimalMax;
+import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
+
+import java.math.BigDecimal;
 
 /**
  * Campos actualizables por un HOTEL_MANAGER (o ADMIN) sobre un hotel.
@@ -27,5 +31,12 @@ public record UpdateHotelRequest(
         String reniecCode,
 
         @Min(1) @Max(5)
-        Short starRating
+        Short starRating,
+
+        /** Coordenadas del hotel para el mapa (copiar de Google Maps). Opcionales. */
+        @DecimalMin(value = "-90")  @DecimalMax(value = "90")
+        BigDecimal latitude,
+
+        @DecimalMin(value = "-180") @DecimalMax(value = "180")
+        BigDecimal longitude
 ) {}

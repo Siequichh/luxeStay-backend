@@ -11,6 +11,8 @@ public interface BookingService {
 
     BookingResponse findById(Long bookingId, String userEmail);
 
+    BookingResponse findByReferenceCode(String referenceCode, String userEmail);
+
     Page<BookingResponse> findByUser(String userEmail, Pageable pageable);
 
     BookingResponse cancel(Long bookingId, String userEmail);

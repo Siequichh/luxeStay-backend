@@ -75,6 +75,9 @@ public class SecurityConfig {
                 // Manager de hotel + admin
                 .requestMatchers(API + "/manager/**").hasAnyRole("HOTEL_MANAGER", "ADMIN")
 
+                // MercadoPago webhook (llamado por MP sin auth)
+                .requestMatchers(HttpMethod.POST, API + "/payments/webhook").permitAll()
+
                 // Cualquier usuario autenticado (USER, HOTEL_MANAGER, ADMIN)
                 .requestMatchers(API + "/bookings/**").authenticated()
                 .requestMatchers(API + "/payments/**").authenticated()

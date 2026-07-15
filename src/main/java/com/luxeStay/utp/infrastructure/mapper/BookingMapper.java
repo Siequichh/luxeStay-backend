@@ -21,5 +21,10 @@ public interface BookingMapper {
              expression = "java(booking.getGuestDetail() != null "
                         + "? booking.getGuestDetail().getEmail() "
                         + ": null)")
+    @Mapping(target = "guestPhone",
+             expression = "java(booking.getGuestDetail() != null "
+                        + "? booking.getGuestDetail().getPhone() "
+                        + ": null)")
+    @Mapping(target = "qrAvailable", expression = "java(false)")
     BookingResponse toDto(Booking booking);
 }

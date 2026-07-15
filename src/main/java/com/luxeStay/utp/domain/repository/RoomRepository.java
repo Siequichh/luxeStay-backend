@@ -2,6 +2,7 @@ package com.luxeStay.utp.domain.repository;
 
 import com.luxeStay.utp.domain.entity.Room;
 import com.luxeStay.utp.domain.enumerate.RoomCategory;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -23,6 +24,7 @@ public interface RoomRepository extends JpaRepository<Room, Long> {
             SELECT r FROM Room r
             JOIN r.roomType rt
             JOIN r.hotel h
+            JOIN h.ubigeo u
             WHERE r.active       = true
               AND rt.active      = true
               AND h.active       = true
@@ -30,6 +32,10 @@ public interface RoomRepository extends JpaRepository<Room, Long> {
               AND (:category     IS NULL OR rt.category = :category)
               AND (:maxPrice     IS NULL OR rt.basePriceNight <= :maxPrice)
               AND (:velocityOnly = false  OR rt.allowsVelocity = true)
+              AND (:location = ''
+                    OR LOWER(u.districtName)   LIKE LOWER(CONCAT('%', :location, '%'))
+                    OR LOWER(u.provinceName)   LIKE LOWER(CONCAT('%', :location, '%'))
+                    OR LOWER(u.departmentName) LIKE LOWER(CONCAT('%', :location, '%')))
               AND NOT EXISTS (
                     SELECT 1 FROM Booking b
                     WHERE b.room = r
@@ -45,8 +51,25 @@ public interface RoomRepository extends JpaRepository<Room, Long> {
             @Param("guests")       int guests,
             @Param("category")     RoomCategory category,
             @Param("maxPrice")     BigDecimal maxPrice,
-            @Param("velocityOnly") boolean velocityOnly
+            @Param("velocityOnly") boolean velocityOnly,
+            @Param("location")     String location
     );
 
     List<Room> findByHotelIdAndActiveTrue(Long hotelId);
+
+    @Query("""
+            SELECT r FROM Room r
+            JOIN r.roomType rt
+            JOIN r.hotel h
+            WHERE rt.category = :category
+              AND r.id        != :excludeId
+              AND r.active    = true
+              AND rt.active   = true
+              AND h.active    = true
+            ORDER BY rt.basePriceNight ASC
+            """)
+    List<Room> findSimilar(
+            @Param("category")  RoomCategory category,
+            @Param("excludeId") Long excludeId,
+            Pageable pageable);
 }

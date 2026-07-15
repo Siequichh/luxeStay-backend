@@ -2,6 +2,8 @@ package com.luxeStay.utp.application.dto.hotel;
 
 import com.luxeStay.utp.domain.entity.Hotel;
 
+import java.math.BigDecimal;
+
 /**
  * DTO de respuesta para datos de hotel en el panel de administración y del gestor.
  * city/country reemplazados por campos de ubigeo (Departamento → Provincia → Distrito).
@@ -27,6 +29,8 @@ public record HotelResponse(
 
         String  timezone,
         Short   starRating,
+        BigDecimal latitude,
+        BigDecimal longitude,
         boolean active,
         int     roomTypeCount,
         int     roomCount
@@ -51,6 +55,8 @@ public record HotelResponse(
 
                 h.getTimezone(),
                 h.getStarRating(),
+                h.getLatitude(),
+                h.getLongitude(),
                 h.isActive(),
                 h.getRoomTypes().size(),
                 h.getRooms().size()

@@ -57,8 +57,8 @@ public class Payment extends AuditableEntity {
     @Column(name = "gateway_name", length = 50)
     private String gatewayName;
 
-    /** Respuesta JSON cruda del gateway — almacenada como JSONB. */
-    @Column(name = "gateway_response", columnDefinition = "jsonb")
+    /** Respuesta JSON cruda del gateway. */
+    @Column(name = "gateway_response", columnDefinition = "text")
     private String gatewayResponse;
 
     @Column(name = "failure_reason", columnDefinition = "text")

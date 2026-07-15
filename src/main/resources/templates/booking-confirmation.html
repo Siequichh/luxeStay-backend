@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <style>
+    body { font-family: Arial, sans-serif; background: #f5f5f5; margin: 0; padding: 0; }
+    .container { max-width: 560px; margin: 32px auto; background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+    .header { background: #64289B; padding: 32px; text-align: center; color: #fff; }
+    .header h1 { margin: 0; font-size: 24px; }
+    .header p  { margin: 8px 0 0; opacity: .85; }
+    .body { padding: 32px; color: #333; }
+    .detail-table { width: 100%; border-collapse: collapse; }
+    .detail-table tr td { padding: 10px 0; border-bottom: 1px solid #eee; vertical-align: top; }
+    .detail-table tr:last-child td { border-bottom: none; }
+    .label { color: #666; font-size: 14px; width: 45%; }
+    .value { font-weight: 600; font-size: 14px; }
+    .total { background: #f9f5ff; border-radius: 8px; padding: 16px; margin-top: 20px; }
+    .total-table { width: 100%; border-collapse: collapse; }
+    .total-table td { font-size: 20px; font-weight: 700; color: #64289B; vertical-align: middle; }
+    .total-table td:last-child { text-align: right; }
+    .footer { padding: 20px 32px; text-align: center; font-size: 12px; color: #999; background: #fafafa; }
+    .badge { display: inline-block; background: #FFD700; color: #333; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; }
+    .qr-block { text-align: center; margin-top: 24px; padding-top: 24px; border-top: 1px solid #eee; }
+    .qr-label { margin: 0 0 12px; font-size: 13px; font-weight: 600; color: #333; }
+    .qr-block img { border: 8px solid #f9f5ff; border-radius: 8px; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>LuxeStay</h1>
+    <p>{{emailTitle}}</p>
+  </div>
+  <div class="body">
+    <p>Hola <strong>{{guestName}}</strong>,</p>
+    <p>{{statusText}}</p>
+    <p>Aquí están los detalles de tu reserva:</p>
+
+    <table class="detail-table">
+      <tr><td class="label">Código de reserva:</td><td class="value">{{referenceCode}}</td></tr>
+      <tr><td class="label">Hotel:</td><td class="value">{{hotelName}}</td></tr>
+      <tr><td class="label">Habitación:</td><td class="value">{{roomType}} — N.º {{roomNumber}}</td></tr>
+      <tr><td class="label">Check-in:</td><td class="value">{{checkIn}}</td></tr>
+      <tr><td class="label">Check-out:</td><td class="value">{{checkOut}}</td></tr>
+      <tr><td class="label">Huéspedes:</td><td class="value">{{guests}}</td></tr>
+      <tr><td class="label">Tipo:</td><td class="value"><span class="badge">{{bookingType}}</span></td></tr>
+    </table>
+
+    <div class="total">
+      <table class="total-table">
+        <tr>
+          <td>{{totalLabel}}</td>
+          <td>S/ {{total}}</td>
+        </tr>
+      </table>
+    </div>
+
+    {{qrBlock}}
+
+    <p style="margin-top:24px; font-size:13px; color:#555;">
+      Presenta tu código QR al llegar al hotel para un check-in rápido. También puedes descargarlo desde la app en <strong>Mis Reservas</strong>.
+    </p>
+  </div>
+  <div class="footer">
+    LuxeStay &mdash; Reservas de lujo, experiencias únicas.<br/>
+    Si no realizaste esta reserva, contáctanos de inmediato.
+  </div>
+</div>
+</body>
+</html>

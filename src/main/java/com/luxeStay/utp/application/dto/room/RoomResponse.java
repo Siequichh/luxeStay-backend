@@ -21,7 +21,12 @@ public record RoomResponse(
         Long hotelId,
         String hotelName,
         String hotelDistrict,
+        String hotelAddress,
+        BigDecimal latitude,
+        BigDecimal longitude,
         Integer starRating,
         List<String> amenities,
-        List<String> tags
+        List<String> tags,
+        String description,
+        List<String> images
 ) {}

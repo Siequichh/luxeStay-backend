@@ -29,5 +29,11 @@ public record RoomSearchRequest(
         Double maxPriceNight,
 
         /** Opcional: incluir habitaciones que soportan Luxe Velocity (reservas por hora) */
-        Boolean velocityOnly
+        Boolean velocityOnly,
+
+        /** Filtro opcional: nombre de distrito, provincia o departamento (match parcial) */
+        String location,
+
+        /** Ordenamiento: price_asc (defecto), price_desc, rating */
+        String sortBy
 ) {}

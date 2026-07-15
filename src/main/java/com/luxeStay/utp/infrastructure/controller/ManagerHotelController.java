@@ -89,6 +89,8 @@ public class ManagerHotelController {
         if (req.description() != null) hotel.setDescription(req.description());
         if (req.address()     != null) hotel.setAddress(req.address());
         if (req.starRating()  != null) hotel.setStarRating(req.starRating());
+        if (req.latitude()    != null) hotel.setLatitude(req.latitude());
+        if (req.longitude()   != null) hotel.setLongitude(req.longitude());
 
         if (req.reniecCode() != null) {
             Ubigeo ubigeo = ubigeoRepository.findByReniecCode(req.reniecCode())

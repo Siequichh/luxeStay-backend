@@ -3,6 +3,7 @@ package com.luxeStay.utp.infrastructure.controller;
 import com.luxeStay.utp.application.dto.admin.AdminCreateUserRequest;
 import com.luxeStay.utp.application.dto.admin.UserSummaryResponse;
 import com.luxeStay.utp.application.dto.booking.BookingResponse;
+import com.luxeStay.utp.application.dto.hotel.CreateHotelRequest;
 import com.luxeStay.utp.application.dto.hotel.HotelResponse;
 import com.luxeStay.utp.application.dto.hotel.UpdateHotelRequest;
 import com.luxeStay.utp.domain.entity.Hotel;
@@ -116,12 +117,39 @@ public class AdminController {
 
     // ── Hotels ────────────────────────────────────────────────────────────────
 
-    /**
-     * Lista todos los hoteles registrados en la plataforma.
-     * Como dueños del SaaS, los administradores ven todos los hoteles.
-     * Nota: la relación User ↔ Hotel (HOTEL_MANAGER ↔ su propio hotel) está
-     * pendiente de implementación en el modelo de dominio.
-     */
+    @PostMapping("/hotels")
+    @Transactional
+    public ResponseEntity<HotelResponse> createHotel(@Valid @RequestBody CreateHotelRequest req) {
+        Ubigeo ubigeo = ubigeoRepository.findByReniecCode(req.reniecCode())
+                .orElseThrow(() -> new BusinessException("Código RENIEC no encontrado: " + req.reniecCode()));
+
+        Hotel hotel = Hotel.builder()
+                .name(req.name())
+                .description(req.description())
+                .address(req.address())
+                .ubigeo(ubigeo)
+                .starRating(req.starRating())
+                .latitude(req.latitude())
+                .longitude(req.longitude())
+                .timezone(req.timezoneOrDefault())
+                .active(true)
+                .build();
+
+        hotelRepository.save(hotel);
+        return ResponseEntity.status(HttpStatus.CREATED).body(HotelResponse.from(hotel));
+    }
+
+    @DeleteMapping("/hotels/{id}")
+    @Transactional
+    public ResponseEntity<Void> deactivateHotel(@PathVariable Long id) {
+        Hotel hotel = hotelRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Hotel", id));
+        hotel.setActive(false);
+        hotelRepository.save(hotel);
+        return ResponseEntity.noContent().build();
+    }
+
+    /** Lista todos los hoteles registrados en la plataforma. */
     @GetMapping("/hotels")
     @Transactional(readOnly = true)
     public ResponseEntity<List<HotelResponse>> listHotels() {
@@ -154,6 +182,8 @@ public class AdminController {
         if (req.description() != null) hotel.setDescription(req.description());
         if (req.address()     != null) hotel.setAddress(req.address());
         if (req.starRating()  != null) hotel.setStarRating(req.starRating());
+        if (req.latitude()    != null) hotel.setLatitude(req.latitude());
+        if (req.longitude()   != null) hotel.setLongitude(req.longitude());
 
         if (req.reniecCode() != null) {
             Ubigeo ubigeo = ubigeoRepository.findByReniecCode(req.reniecCode())

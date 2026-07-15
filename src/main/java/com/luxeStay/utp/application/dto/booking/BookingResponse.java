@@ -27,6 +27,8 @@ public record BookingResponse(
         String hotelName,
         String guestName,
         String guestEmail,
+        String guestPhone,
         LocalDateTime createdAt,
-        OffsetDateTime freeCancellationUntil
+        OffsetDateTime freeCancellationUntil,
+        boolean qrAvailable
 ) {}

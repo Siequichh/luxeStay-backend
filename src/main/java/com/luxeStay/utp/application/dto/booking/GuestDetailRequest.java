@@ -15,6 +15,7 @@ public record GuestDetailRequest(
         @Email(message = "Formato de email inválido")
         String email,
 
+        @NotBlank(message = "El teléfono es requerido")
         String phone,
 
         boolean saveForFuture

@@ -22,7 +22,7 @@ spring:
   # Cambiar a "validate" cuando el esquema esté estable y pases a Flyway para DDL.
   jpa:
     hibernate:
-      ddl-auto: create
+      ddl-auto: validate
     show-sql: false
     open-in-view: false
     properties:

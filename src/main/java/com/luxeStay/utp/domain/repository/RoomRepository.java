@@ -2,16 +2,30 @@ package com.luxeStay.utp.domain.repository;
 
 import com.luxeStay.utp.domain.entity.Room;
 import com.luxeStay.utp.domain.enumerate.RoomCategory;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 
 public interface RoomRepository extends JpaRepository<Room, Long> {
+
+    /**
+     * Igual que findById, pero toma un lock a nivel de fila (SELECT ... FOR UPDATE).
+     * Usado al crear una reserva para serializar solicitudes concurrentes sobre la misma
+     * habitación: sin esto, dos requests casi simultáneos pueden pasar el chequeo de
+     * conflicto de fechas antes de que cualquiera de los dos haga commit, generando dos
+     * reservas PENDING que se solapan.
+     */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT r FROM Room r WHERE r.id = :id")
+    Optional<Room> findByIdForUpdate(@Param("id") Long id);
 
     /**
      * Busca habitaciones activas, del hotel correcto, que no tengan reservas CONFIRMED o PENDING

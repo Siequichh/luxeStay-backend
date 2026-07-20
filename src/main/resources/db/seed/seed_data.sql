@@ -13,21 +13,21 @@
 
 -- ---------------------------------------------------------------------------
 -- 1. HOTEL
--- ubigeo_id → reniec_code '140124' (Lima / Lima / San Isidro).
--- manager_id → gerente@hostaldelolivar.pe (creado en SeedDataInitializer.seedUsers()).
+-- ubigeo_id → reniec_code '140103' (Lima / Lima / Ate).
+-- manager_id → gerente@hostalsantaclara.pe (creado en SeedDataInitializer.seedUsers()).
 -- ---------------------------------------------------------------------------
 INSERT INTO hotels (name, description, address, ubigeo_id, manager_id,
                     timezone, latitude, longitude, star_rating, is_active,
                     created_at, modified_at, created_by, modified_by)
 SELECT
-    'Hostal El Olivar',
-    'Hostal familiar ubicado en el corazon de San Isidro, Lima. Ofrece habitaciones confortables con ambiente tranquilo y cercania a los principales centros empresariales y comerciales de la ciudad.',
-    'Calle Los Olivos 347, San Isidro',
-    (SELECT id FROM ubigeo  WHERE reniec_code = '140124' LIMIT 1),
-    (SELECT id FROM users   WHERE email       = 'gerente@hostaldelolivar.pe' LIMIT 1),
-    'America/Lima', -12.0931, -77.0465, 3, TRUE,
+    'Hostal Santa Clara',
+    'Hostal familiar ubicado en Ate, Lima. Ofrece habitaciones confortables con ambiente tranquilo, cerca a la Carretera Central y a los principales corredores comerciales del distrito.',
+    'Av. Nicolas Ayllon 1523, Ate',
+    (SELECT id FROM ubigeo  WHERE reniec_code = '140103' LIMIT 1),
+    (SELECT id FROM users   WHERE email       = 'gerente@hostalsantaclara.pe' LIMIT 1),
+    'America/Lima', -12.0264, -76.9214, 3, TRUE,
     NOW(), NOW(), 'system', 'system'
-WHERE NOT EXISTS (SELECT 1 FROM hotels WHERE name = 'Hostal El Olivar');
+WHERE NOT EXISTS (SELECT 1 FROM hotels WHERE name = 'Hostal Santa Clara');
 
 
 -- ---------------------------------------------------------------------------
@@ -44,7 +44,7 @@ SELECT h.id,
        'Habitacion intima y funcional para viajeros solos. Cama de una plaza, escritorio de trabajo y bano privado.',
        1, 12.00, 80.00, 30.00, TRUE, TRUE,
        NOW(), NOW(), 'system', 'system'
-FROM hotels h WHERE h.name = 'Hostal El Olivar'
+FROM hotels h WHERE h.name = 'Hostal Santa Clara'
 ON CONFLICT DO NOTHING;
 
 INSERT INTO room_types (hotel_id, name, category, description,
@@ -56,7 +56,7 @@ SELECT h.id,
        'Habitacion con dos camas de una plaza, ideal para companeros de viaje o hermanos. Amplio closet y bano privado.',
        2, 16.00, 120.00, 45.00, TRUE, TRUE,
        NOW(), NOW(), 'system', 'system'
-FROM hotels h WHERE h.name = 'Hostal El Olivar'
+FROM hotels h WHERE h.name = 'Hostal Santa Clara'
 ON CONFLICT DO NOTHING;
 
 INSERT INTO room_types (hotel_id, name, category, description,
@@ -68,7 +68,7 @@ SELECT h.id,
        'Habitacion romantica con cama matrimonial queen size. Decoracion acogedora, bano privado con agua caliente todo el dia.',
        2, 18.00, 130.00, 50.00, TRUE, TRUE,
        NOW(), NOW(), 'system', 'system'
-FROM hotels h WHERE h.name = 'Hostal El Olivar'
+FROM hotels h WHERE h.name = 'Hostal Santa Clara'
 ON CONFLICT DO NOTHING;
 
 INSERT INTO room_types (hotel_id, name, category, description,
@@ -80,7 +80,7 @@ SELECT h.id,
        'Espaciosa habitacion con tres camas de una plaza. Perfecta para grupos de amigos o companeros de trabajo.',
        3, 22.00, 160.00, 60.00, FALSE, TRUE,
        NOW(), NOW(), 'system', 'system'
-FROM hotels h WHERE h.name = 'Hostal El Olivar'
+FROM hotels h WHERE h.name = 'Hostal Santa Clara'
 ON CONFLICT DO NOTHING;
 
 INSERT INTO room_types (hotel_id, name, category, description,
@@ -92,7 +92,7 @@ SELECT h.id,
        'Nuestra habitacion mas grande: cama matrimonial + litera doble. Ideal para familias con ninos. Cuenta con frigobar y TV cable.',
        5, 30.00, 200.00, NULL, FALSE, TRUE,
        NOW(), NOW(), 'system', 'system'
-FROM hotels h WHERE h.name = 'Hostal El Olivar'
+FROM hotels h WHERE h.name = 'Hostal Santa Clara'
 ON CONFLICT DO NOTHING;
 
 
@@ -123,14 +123,14 @@ ON CONFLICT (name) DO NOTHING;
 INSERT INTO room_type_amenities (room_type_id, amenity_id, is_complimentary)
 SELECT rt.id, a.id, TRUE
 FROM room_types rt CROSS JOIN amenities a
-WHERE rt.hotel_id = (SELECT id FROM hotels WHERE name = 'Hostal El Olivar')
+WHERE rt.hotel_id = (SELECT id FROM hotels WHERE name = 'Hostal Santa Clara')
   AND a.name IN ('WiFi gratuito','Bano privado','Agua caliente 24h','Televisor','Servicio de limpieza')
 ON CONFLICT DO NOTHING;
 
 INSERT INTO room_type_amenities (room_type_id, amenity_id, is_complimentary)
 SELECT rt.id, a.id, TRUE
 FROM room_types rt CROSS JOIN amenities a
-WHERE rt.hotel_id = (SELECT id FROM hotels WHERE name = 'Hostal El Olivar')
+WHERE rt.hotel_id = (SELECT id FROM hotels WHERE name = 'Hostal Santa Clara')
   AND rt.category IN ('03','04','05')
   AND a.name IN ('TV Cable','Caja de seguridad')
 ON CONFLICT DO NOTHING;
@@ -138,7 +138,7 @@ ON CONFLICT DO NOTHING;
 INSERT INTO room_type_amenities (room_type_id, amenity_id, is_complimentary)
 SELECT rt.id, a.id, TRUE
 FROM room_types rt CROSS JOIN amenities a
-WHERE rt.hotel_id = (SELECT id FROM hotels WHERE name = 'Hostal El Olivar')
+WHERE rt.hotel_id = (SELECT id FROM hotels WHERE name = 'Hostal Santa Clara')
   AND rt.category = '05'
   AND a.name IN ('Frigobar','Aire acondicionado')
 ON CONFLICT DO NOTHING;
@@ -146,7 +146,7 @@ ON CONFLICT DO NOTHING;
 INSERT INTO room_type_amenities (room_type_id, amenity_id, is_complimentary)
 SELECT rt.id, a.id, TRUE
 FROM room_types rt CROSS JOIN amenities a
-WHERE rt.hotel_id = (SELECT id FROM hotels WHERE name = 'Hostal El Olivar')
+WHERE rt.hotel_id = (SELECT id FROM hotels WHERE name = 'Hostal Santa Clara')
   AND rt.category IN ('01','02')
   AND a.name = 'Ventilador de techo'
 ON CONFLICT DO NOTHING;
@@ -163,7 +163,7 @@ SELECT rt.id, h.id, room_number, 1, '01', TRUE, NOW(), NOW(), 'system', 'system'
 FROM hotels h
 JOIN room_types rt ON rt.hotel_id = h.id AND rt.category = '01'
 CROSS JOIN (VALUES ('101'),('102'),('103')) AS r(room_number)
-WHERE h.name = 'Hostal El Olivar'
+WHERE h.name = 'Hostal Santa Clara'
 ON CONFLICT (hotel_id, room_number) DO NOTHING;
 
 INSERT INTO rooms (room_type_id, hotel_id, room_number, floor, status, is_active,
@@ -172,7 +172,7 @@ SELECT rt.id, h.id, room_number, 2, '01', TRUE, NOW(), NOW(), 'system', 'system'
 FROM hotels h
 JOIN room_types rt ON rt.hotel_id = h.id AND rt.category = '02'
 CROSS JOIN (VALUES ('201'),('202')) AS r(room_number)
-WHERE h.name = 'Hostal El Olivar'
+WHERE h.name = 'Hostal Santa Clara'
 ON CONFLICT (hotel_id, room_number) DO NOTHING;
 
 INSERT INTO rooms (room_type_id, hotel_id, room_number, floor, status, is_active,
@@ -181,7 +181,7 @@ SELECT rt.id, h.id, room_number, 2, '01', TRUE, NOW(), NOW(), 'system', 'system'
 FROM hotels h
 JOIN room_types rt ON rt.hotel_id = h.id AND rt.category = '03'
 CROSS JOIN (VALUES ('203'),('204')) AS r(room_number)
-WHERE h.name = 'Hostal El Olivar'
+WHERE h.name = 'Hostal Santa Clara'
 ON CONFLICT (hotel_id, room_number) DO NOTHING;
 
 INSERT INTO rooms (room_type_id, hotel_id, room_number, floor, status, is_active,
@@ -190,7 +190,7 @@ SELECT rt.id, h.id, room_number, 3, '01', TRUE, NOW(), NOW(), 'system', 'system'
 FROM hotels h
 JOIN room_types rt ON rt.hotel_id = h.id AND rt.category = '04'
 CROSS JOIN (VALUES ('301'),('302')) AS r(room_number)
-WHERE h.name = 'Hostal El Olivar'
+WHERE h.name = 'Hostal Santa Clara'
 ON CONFLICT (hotel_id, room_number) DO NOTHING;
 
 INSERT INTO rooms (room_type_id, hotel_id, room_number, floor, status, is_active,
@@ -198,7 +198,7 @@ INSERT INTO rooms (room_type_id, hotel_id, room_number, floor, status, is_active
 SELECT rt.id, h.id, '401', 4, '01', TRUE, NOW(), NOW(), 'system', 'system'
 FROM hotels h
 JOIN room_types rt ON rt.hotel_id = h.id AND rt.category = '05'
-WHERE h.name = 'Hostal El Olivar'
+WHERE h.name = 'Hostal Santa Clara'
 ON CONFLICT (hotel_id, room_number) DO NOTHING;
 
 
@@ -209,17 +209,17 @@ ON CONFLICT (hotel_id, room_number) DO NOTHING;
 
 INSERT INTO room_tags (room_type_id, tag)
 SELECT rt.id, '01' FROM room_types rt JOIN hotels h ON h.id = rt.hotel_id
-WHERE h.name = 'Hostal El Olivar' AND rt.category = '01'
+WHERE h.name = 'Hostal Santa Clara' AND rt.category = '01'
 ON CONFLICT (room_type_id, tag) DO NOTHING;
 
 INSERT INTO room_tags (room_type_id, tag)
 SELECT rt.id, '05' FROM room_types rt JOIN hotels h ON h.id = rt.hotel_id
-WHERE h.name = 'Hostal El Olivar' AND rt.category = '03'
+WHERE h.name = 'Hostal Santa Clara' AND rt.category = '03'
 ON CONFLICT (room_type_id, tag) DO NOTHING;
 
 INSERT INTO room_tags (room_type_id, tag)
 SELECT rt.id, '06' FROM room_types rt JOIN hotels h ON h.id = rt.hotel_id
-WHERE h.name = 'Hostal El Olivar' AND rt.category = '05'
+WHERE h.name = 'Hostal Santa Clara' AND rt.category = '05'
 ON CONFLICT (room_type_id, tag) DO NOTHING;
 
 
@@ -233,7 +233,7 @@ INSERT INTO seasonal_pricing (room_type_id, name, start_date, end_date,
 SELECT rt.id, 'Fiestas Patrias', '2025-07-25', '2025-07-31', 1.30, TRUE,
        NOW(), NOW(), 'system', 'system'
 FROM room_types rt JOIN hotels h ON h.id = rt.hotel_id
-WHERE h.name = 'Hostal El Olivar';
+WHERE h.name = 'Hostal Santa Clara';
 
 INSERT INTO seasonal_pricing (room_type_id, name, start_date, end_date,
                               price_multiplier, is_active,
@@ -241,4 +241,4 @@ INSERT INTO seasonal_pricing (room_type_id, name, start_date, end_date,
 SELECT rt.id, 'Navidad y Anio Nuevo', '2025-12-24', '2026-01-02', 1.50, TRUE,
        NOW(), NOW(), 'system', 'system'
 FROM room_types rt JOIN hotels h ON h.id = rt.hotel_id
-WHERE h.name = 'Hostal El Olivar';
+WHERE h.name = 'Hostal Santa Clara';

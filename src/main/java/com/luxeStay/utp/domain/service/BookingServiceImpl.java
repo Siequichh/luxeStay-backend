@@ -49,7 +49,9 @@ public class BookingServiceImpl implements BookingService {
     @Override
     @Transactional
     public BookingResponse create(BookingRequest req, String userEmail) {
-        Room room = roomRepository.findById(req.roomId())
+        // Lock de fila: serializa reservas concurrentes de la misma habitación para que el
+        // chequeo de conflicto de abajo no pueda pasar dos veces con la misma disponibilidad.
+        Room room = roomRepository.findByIdForUpdate(req.roomId())
                 .orElseThrow(() -> new ResourceNotFoundException("Habitación", req.roomId()));
 
         if (!room.isActive()) {

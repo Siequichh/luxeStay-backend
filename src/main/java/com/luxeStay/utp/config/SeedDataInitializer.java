@@ -51,7 +51,7 @@ public class SeedDataInitializer {
     private void seedUsers() {
         userRepository.saveAll(List.of(
             buildUser("admin@luxestay.pe",            "Admin@2026",    "Administrador LuxeStay", "+51 999 000 001", UserRole.ADMIN),
-            buildUser("gerente@hostaldelolivar.pe",    "Gerente@2026",  "Carlos Mendoza Rios",    "+51 999 000 002", UserRole.HOTEL_MANAGER),
+            buildUser("gerente@hostalsantaclara.pe",    "Gerente@2026",  "Carlos Mendoza Rios",    "+51 999 000 002", UserRole.HOTEL_MANAGER),
             buildUser("huesped@ejemplo.pe",            "Huesped@2026",  "Ana Torres Vidal",       "+51 999 000 003", UserRole.USER),
             buildUser("propietario@luxestay.pe",       "Manager@1236",  "Juan Propietario",       "+51900000002",    UserRole.HOTEL_MANAGER),
             buildUser("usuario@luxestay.pe",           "Usuario@1236",  "Maria Usuaria",          "+51900000003",    UserRole.USER)
